@@ -4,7 +4,7 @@ Day 1: Git fundamentals
 Server monitoring automation
 Python and Bash practical
 
-## CI/CD Learning
+## CI/CD Learning - Failure Test
 
 - Understanding Continuous Integration
 - Understanding Continuous Delivery and Deployment
