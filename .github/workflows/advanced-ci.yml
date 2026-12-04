@@ -1,0 +1,85 @@
+name: Advanced Multi-Job CI
+
+on:
+  push:
+    branches:
+      - master
+      - feature/advanced-multi-job-ci
+
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+
+  validate:
+    name: Validate Repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Verify README exists
+        run: test -f README.md
+
+      - name: Verify CI documentation
+        run: grep -q "^## CI/CD Learning$" README.md
+
+      - name: Validate workflow files
+        run: test -f .github/workflows/ci.yml
+
+  test:
+    name: Run Repository Tests
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Test README
+        run: |
+          test -s README.md
+          echo "README test passed"
+
+      - name: Test workflow directory
+        run: |
+          test -d .github/workflows
+          test -f .github/workflows/ci.yml
+          echo "Workflow directory test passed"
+
+  security:
+    name: Secret Detection
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan repository for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build:
+    name: Build Pipeline
+    needs: [test, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Build confirmation
+        run: echo "All validation, testing and security jobs passed!"
