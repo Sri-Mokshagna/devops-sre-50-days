@@ -1,0 +1,54 @@
+name: Artifact Transfer Demo
+
+on:
+  push:
+    branches:
+      - feature/github-actions-artifacts
+
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+
+  build:
+    name: Generate Build Artifact
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate application build
+        run: |
+          mkdir -p build
+          echo "Application build generated successfully" > build/app.txt
+          echo "Build completed"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: application-build
+          path: build/app.txt
+          retention-days: 5
+
+  test:
+    name: Download and Verify Artifact
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: application-build
+          path: downloaded-build
+
+      - name: Verify downloaded artifact
+        run: |
+          cat downloaded-build/app.txt
+          grep -q "Application build generated successfully" downloaded-build/app.txt
+          echo "Artifact verification successful"
